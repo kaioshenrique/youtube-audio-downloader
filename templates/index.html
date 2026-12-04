@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube Audio Downloader</title>
+<style>
+  :root { --bg:#111418; --card:#1a1f26; --txt:#e8ecf1; --mut:#8b95a3; --acc:#4f9dff; --ok:#3ecf8e; --err:#ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--txt); }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 16px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.sub { color: var(--mut); margin: 0 0 24px; font-size: 14px; }
+  .card { background: var(--card); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  input[type=text], select { width:100%; padding:10px 12px; border-radius:8px; border:1px solid #2b323c;
+    background:#0f1317; color:var(--txt); font-size:15px; }
+  .row { display:flex; gap:12px; margin-top:12px; flex-wrap:wrap; }
+  .row > div { flex:1; min-width:140px; }
+  label { display:block; font-size:12px; color:var(--mut); margin-bottom:4px; }
+  button { margin-top:16px; width:100%; padding:11px; border:0; border-radius:8px; background:var(--acc);
+    color:#fff; font-size:15px; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:default; }
+  .job .t { font-size:14px; word-break:break-word; }
+  .job .s { font-size:12px; color:var(--mut); margin-top:4px; }
+  .bar { height:6px; background:#2b323c; border-radius:3px; margin-top:8px; overflow:hidden; }
+  .bar > i { display:block; height:100%; background:var(--acc); transition: width .3s; }
+  .ok .bar > i { background:var(--ok); }
+  .err .s { color:var(--err); }
+  a.dl { color:var(--ok); font-size:13px; text-decoration:none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>YouTube Audio Downloader</h1>
+  <p class="sub">Cole o link do YouTube e baixe o áudio em MP3 ou WAV. Arquivos ficam na pasta <code>downloads/</code>.</p>
+
+  <div class="card">
+    <label for="url">Link do YouTube</label>
+    <input type="text" id="url" placeholder="https://www.youtube.com/watch?v=...">
+    <div class="row">
+      <div>
+        <label for="fmt">Formato</label>
+        <select id="fmt">
+          <option value="mp3">MP3</option>
+          <option value="wav">WAV (sem compressão)</option>
+        </select>
+      </div>
+      <div id="qwrap">
+        <label for="q">Qualidade MP3</label>
+        <select id="q">
+          <option value="320">320 kbps</option>
+          <option value="192">192 kbps</option>
+          <option value="128">128 kbps</option>
+        </select>
+      </div>
+    </div>
+    <button id="go">Baixar áudio</button>
+  </div>
+
+  <div id="jobs"></div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+$("fmt").addEventListener("change", () => {
+  $("qwrap").style.display = $("fmt").value === "mp3" ? "" : "none";
+});
+
+$("go").addEventListener("click", async () => {
+  const url = $("url").value.trim();
+  if (!url) return;
+  $("go").disabled = true;
+  try {
+    const r = await fetch("/api/download", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({url, format: $("fmt").value, quality: $("q").value})
+    });
+    if (!r.ok) alert((await r.json()).error || "Erro");
+    else $("url").value = "";
+  } finally { $("go").disabled = false; }
+  refresh();
+});
+$("url").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
+
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+async function refresh() {
+  const jobs = await (await fetch("/api/jobs")).json();
+  $("jobs").innerHTML = jobs.map(j => {
+    const cls = j.status === "pronto" ? "ok" : j.status === "erro" ? "err" : "";
+    const link = j.file ? ` · <a class="dl" href="/files/${encodeURIComponent(j.file)}" download>salvar arquivo</a>` : "";
+    const info = j.status === "erro" ? esc(j.error || "falhou") : esc(j.status) + link;
+    return `<div class="card job ${cls}">
+      <div class="t">${esc(j.title || j.url)}</div>
+      <div class="s">${info}</div>
+      <div class="bar"><i style="width:${j.progress}%"></i></div>
+    </div>`;
+  }).join("");
+}
+setInterval(refresh, 1000);
+refresh();
+</script>
+</body>
+</html>

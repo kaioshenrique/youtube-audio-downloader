@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="650" viewBox="0 0 1100 650">
+  <rect width="1100" height="650" fill="#111418"/>
+
+  <g transform="translate(190 48)">
+    <text x="0" y="48" fill="#e8ecf1" font-family="Arial, sans-serif" font-size="34" font-weight="700">YouTube Audio Downloader</text>
+    <text x="0" y="82" fill="#8b95a3" font-family="Arial, sans-serif" font-size="18">Cole o link do YouTube e baixe o áudio em MP3 ou WAV. Arquivos ficam na pasta downloads/.</text>
+
+    <rect x="0" y="110" width="720" height="310" rx="18" fill="#1a1f26"/>
+
+    <text x="30" y="148" fill="#8b95a3" font-family="Arial, sans-serif" font-size="16">Link do YouTube</text>
+    <rect x="30" y="164" width="660" height="58" rx="10" fill="#0f1317" stroke="#2b323c" stroke-width="2"/>
+    <text x="48" y="201" fill="#657080" font-family="Arial, sans-serif" font-size="17">https://www.youtube.com/watch?v=...</text>
+
+    <text x="30" y="258" fill="#8b95a3" font-family="Arial, sans-serif" font-size="16">Formato</text>
+    <rect x="30" y="274" width="320" height="54" rx="10" fill="#0f1317" stroke="#2b323c" stroke-width="2"/>
+    <text x="48" y="309" fill="#e8ecf1" font-family="Arial, sans-serif" font-size="17">MP3</text>
+    <path d="M330 292l8 8 8-8" fill="none" stroke="#8b95a3" stroke-width="2"/>
+
+    <text x="370" y="258" fill="#8b95a3" font-family="Arial, sans-serif" font-size="16">Qualidade MP3</text>
+    <rect x="370" y="274" width="320" height="54" rx="10" fill="#0f1317" stroke="#2b323c" stroke-width="2"/>
+    <text x="388" y="309" fill="#e8ecf1" font-family="Arial, sans-serif" font-size="17">320 kbps</text>
+    <path d="M670 292l8 8 8-8" fill="none" stroke="#8b95a3" stroke-width="2"/>
+
+    <rect x="30" y="352" width="660" height="46" rx="10" fill="#4f9dff"/>
+    <text x="267" y="383" fill="#ffffff" font-family="Arial, sans-serif" font-size="18" font-weight="700">Baixar áudio</text>
+
+    <rect x="0" y="442" width="720" height="94" rx="18" fill="#1a1f26"/>
+    <text x="30" y="478" fill="#8b95a3" font-family="Arial, sans-serif" font-size="15">Arquivos baixados e andamento dos downloads aparecerão aqui.</text>
+    <rect x="30" y="494" width="660" height="6" rx="3" fill="#2b323c"/>
+  </g>
+</svg>
