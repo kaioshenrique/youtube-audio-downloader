@@ -12,7 +12,7 @@ import uuid
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import unquote, quote
+from urllib.parse import unquote, quote, urlsplit
 
 import yt_dlp
 
@@ -22,6 +22,23 @@ DOWNLOAD_DIR.mkdir(exist_ok=True)
 
 JOBS = {}          # job_id -> dict
 LOCK = threading.Lock()
+
+YOUTUBE_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com",
+                 "music.youtube.com", "youtu.be"}
+
+
+def is_youtube_url(url):
+    try:
+        parsed = urlsplit(url)
+        return (
+            parsed.scheme.lower() == "https"
+            and parsed.hostname in YOUTUBE_HOSTS
+            and parsed.username is None
+            and parsed.password is None
+            and parsed.port in (None, 443)
+        )
+    except ValueError:
+        return False
 
 
 def run_job(job_id, url, fmt, quality):
@@ -118,8 +135,8 @@ class Handler(BaseHTTPRequestHandler):
         url = str(body.get("url", "")).strip()
         fmt = body.get("format", "mp3")
         quality = str(body.get("quality", "320"))
-        if not url.startswith(("http://", "https://")):
-            return self._send(400, json.dumps({"error": "Link inválido"}))
+        if not is_youtube_url(url):
+            return self._send(400, json.dumps({"error": "Use um link HTTPS válido do YouTube"}))
         if fmt not in ("mp3", "wav"):
             return self._send(400, json.dumps({"error": "Formato inválido"}))
         if quality not in ("128", "192", "320"):
